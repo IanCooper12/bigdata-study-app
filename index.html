@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Data Analytics — Exam 1 Study App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sidebar-bg: #1e2330;
+    --sidebar-active: #2d6cdf;
+    --accent: #2d6cdf;
+    --accent2: #38bdf8;
+    --bg: #f0f4f8;
+    --card: #fff;
+    --text: #1a202c;
+    --muted: #64748b;
+    --correct: #16a34a;
+    --wrong: #dc2626;
+    --warn: #d97706;
+    --border: #e2e8f0;
+    --tag-heavy: #fef2f2;
+    --tag-heavy-border: #fca5a5;
+    --tag-mod: #fef9c3;
+    --tag-mod-border: #fde047;
+    --tag-light: #f0fdf4;
+    --tag-light-border: #86efac;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; display: flex; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 240px; min-width: 240px; background: var(--sidebar-bg); color: #cbd5e1;
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  #sidebar-header { padding: 20px 16px 16px; border-bottom: 1px solid #2d3748; }
+  #sidebar-header h1 { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .5px; line-height: 1.4; }
+  #sidebar-header p { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .nav-section { padding: 12px 8px 4px; }
+  .nav-section-label { font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 1px; text-transform: uppercase; padding: 0 8px 6px; }
+  .nav-btn {
+    width: 100%; text-align: left; background: none; border: none; color: #94a3b8;
+    padding: 9px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; gap: 8px; transition: all .15s;
+  }
+  .nav-btn:hover { background: #2d3748; color: #e2e8f0; }
+  .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+  .priority-badge {
+    margin-left: auto; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 10px;
+    white-space: nowrap;
+  }
+  .badge-heavy { background: #7f1d1d; color: #fca5a5; }
+  .badge-mod   { background: #78350f; color: #fde68a; }
+  .badge-light { background: #14532d; color: #86efac; }
+  #score-panel { margin-top: auto; padding: 16px; border-top: 1px solid #2d3748; }
+  #score-panel h3 { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .score-row { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+  .score-val { color: #38bdf8; font-weight: 700; }
+
+  /* MAIN */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #topbar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; gap: 12px;
+  }
+  #topbar h2 { font-size: 17px; font-weight: 700; flex: 1; }
+  #mode-toggle-btn {
+    background: var(--accent); color: #fff; border: none; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  #mode-toggle-btn:hover { background: #1d4ed8; }
+  #content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* TAB BAR */
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid var(--border); }
+  .tab-btn {
+    background: none; border: none; padding: 8px 16px; cursor: pointer;
+    font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent;
+    margin-bottom: -2px; transition: all .15s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* CONCEPT CARDS */
+  .concept-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .concept-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+  .concept-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .concept-card th { background: #f8fafc; text-align: left; padding: 8px 10px; font-weight: 600; border-bottom: 2px solid var(--border); }
+  .concept-card td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; }
+  .concept-card tr:last-child td { border-bottom: none; }
+  .concept-card p { font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 8px; }
+  .concept-card ul, .concept-card ol { font-size: 13px; padding-left: 20px; line-height: 1.8; }
+  .formula-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 16px; font-family: 'Courier New', monospace; font-size: 13px;
+    line-height: 1.8; margin: 8px 0; white-space: pre-wrap;
+  }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-bottom: 10px; }
+  .tag-heavy { background: var(--tag-heavy); color: #991b1b; border: 1px solid var(--tag-heavy-border); }
+  .tag-mod   { background: var(--tag-mod);   color: #92400e; border: 1px solid var(--tag-mod-border); }
+  .tag-light { background: var(--tag-light); color: #166534; border: 1px solid var(--tag-light-border); }
+
+  /* PROBLEM CARDS */
+  .problem-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .problem-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .problem-num { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .problem-topic { font-size: 11px; background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .problem-card h4 { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; }
+  .problem-card .context { font-size: 13px; color: var(--muted); background: #f8fafc; border-left: 3px solid var(--accent2); padding: 8px 12px; border-radius: 0 6px 6px 0; margin-bottom: 14px; line-height: 1.6; }
+
+  /* MULTIPLE CHOICE */
+  .choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .choice-btn {
+    text-align: left; background: #f8fafc; border: 1.5px solid var(--border);
+    padding: 10px 14px; border-radius: 7px; cursor: pointer; font-size: 13px;
+    transition: all .15s; line-height: 1.4;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: #eff6ff; }
+  .choice-btn.correct { border-color: var(--correct); background: #f0fdf4; color: var(--correct); font-weight: 600; }
+  .choice-btn.wrong   { border-color: var(--wrong);   background: #fef2f2; color: var(--wrong); }
+
+  /* NUMERIC INPUT */
+  .numeric-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .numeric-input {
+    border: 1.5px solid var(--border); border-radius: 7px; padding: 9px 12px;
+    font-size: 14px; width: 160px; outline: none; transition: border-color .15s;
+  }
+  .numeric-input:focus { border-color: var(--accent); }
+  .numeric-input.correct { border-color: var(--correct); background: #f0fdf4; }
+  .numeric-input.wrong   { border-color: var(--wrong);   background: #fef2f2; }
+  .numeric-unit { font-size: 13px; color: var(--muted); }
+
+  /* TEXT INPUT */
+  .text-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; }
+  .text-input {
+    border: 1.5px solid var(--border); border-radius: 7px; padding: 9px 12px;
+    font-size: 13px; width: 300px; outline: none; transition: border-color .15s;
+  }
+  .text-input:focus { border-color: var(--accent); }
+  .text-input.correct { border-color: var(--correct); background: #f0fdf4; }
+  .text-input.wrong   { border-color: var(--wrong);   background: #fef2f2; }
+
+  /* BUTTONS */
+  .submit-btn {
+    background: var(--accent); color: #fff; border: none; padding: 9px 18px;
+    border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background .15s;
+  }
+  .submit-btn:hover:not(:disabled) { background: #1d4ed8; }
+  .submit-btn:disabled { background: #94a3b8; cursor: default; }
+  .reveal-btn {
+    background: none; color: var(--accent); border: 1.5px solid var(--accent);
+    padding: 7px 14px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .reveal-btn:hover { background: #eff6ff; }
+
+  /* FEEDBACK */
+  .feedback {
+    padding: 10px 14px; border-radius: 7px; font-size: 13px; margin-top: 10px;
+    display: none; line-height: 1.5;
+  }
+  .feedback.correct { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; display: block; }
+  .feedback.wrong   { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; display: block; }
+
+  /* SOLUTION */
+  .solution {
+    margin-top: 12px; padding: 14px; background: #fffbeb; border: 1px solid #fde68a;
+    border-radius: 7px; font-size: 13px; line-height: 1.7; display: none;
+  }
+  .solution.show { display: block; }
+  .solution h5 { font-size: 12px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .solution .step { margin-bottom: 6px; }
+  .solution code { background: #fef9c3; padding: 1px 5px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+
+  /* QUIZ MODE */
+  #quiz-mode { display: none; flex-direction: column; height: 100%; }
+  #quiz-mode.active { display: flex; }
+  #study-mode { display: flex; flex-direction: column; height: 100%; }
+  #study-mode.hidden { display: none; }
+  #quiz-content { flex: 1; overflow-y: auto; padding: 24px; }
+  #quiz-nav { background: #fff; border-top: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  #quiz-progress { flex: 1; }
+  #quiz-progress-bar-bg { height: 6px; background: #e2e8f0; border-radius: 3px; margin-top: 6px; }
+  #quiz-progress-bar { height: 6px; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  #quiz-progress-text { font-size: 12px; color: var(--muted); }
+  #quiz-prev-btn, #quiz-next-btn {
+    background: #f1f5f9; color: var(--text); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  #quiz-prev-btn:hover, #quiz-next-btn:hover { background: #e2e8f0; }
+  #quiz-score-display { font-size: 13px; color: var(--muted); background: #f1f5f9; padding: 6px 14px; border-radius: 20px; }
+
+  /* SUMMARY */
+  .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 24px; text-align: center; }
+  .summary-card .big-score { font-size: 64px; font-weight: 800; color: var(--accent); }
+  .summary-card h3 { font-size: 20px; margin-bottom: 8px; }
+  .summary-card p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .restart-btn { background: var(--accent); color: #fff; border: none; padding: 10px 24px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 700; }
+
+  /* MISC */
+  .section-header { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 12px; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .answered-correct { border-left: 3px solid var(--correct); }
+  .answered-wrong   { border-left: 3px solid var(--wrong); }
+
+  /* Responsive */
+  @media(max-width: 700px) {
+    #sidebar { width: 200px; min-width: 200px; }
+    #content, #quiz-content { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>Big Data Analytics<br>Exam 1 Study App</h1>
+    <p>CMP-SC 4350/7350 · Prof. Ouda</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Units</div>
+    <button class="nav-btn active" onclick="switchUnit(0)" id="nav-0">
+      📊 Unit 1 — Big Data <span class="priority-badge badge-light">Light</span>
+    </button>
+    <button class="nav-btn" onclick="switchUnit(1)" id="nav-1">
+      🗄️ Unit 2 — Data Mgmt <span class="priority-badge badge-light">Light</span>
+    </button>
+    <button class="nav-btn" onclick="switchUnit(2)" id="nav-2">
+      📐 Unit 3 — Summary <span class="priority-badge badge-mod">Mod</span>
+    </button>
+    <button class="nav-btn" onclick="switchUnit(3)" id="nav-3">
+      🎲 Unit 4 — Probability <span class="priority-badge badge-heavy">Heavy</span>
+    </button>
+    <button class="nav-btn" onclick="switchUnit(4)" id="nav-4">
+      📈 Unit 5 — Regression <span class="priority-badge badge-heavy">Heavy</span>
+    </button>
+  </div>
+  <div id="score-panel">
+    <h3>Progress</h3>
+    <div class="score-row"><span>U1</span><span class="score-val" id="score-u0">0/0</span></div>
+    <div class="score-row"><span>U2</span><span class="score-val" id="score-u1">0/0</span></div>
+    <div class="score-row"><span>U3</span><span class="score-val" id="score-u2">0/0</span></div>
+    <div class="score-row"><span>U4</span><span class="score-val" id="score-u3">0/0</span></div>
+    <div class="score-row"><span>U5</span><span class="score-val" id="score-u4">0/0</span></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="topbar-title">Unit 1 — Introduction to Big Data</h2>
+    <button id="mode-toggle-btn" onclick="toggleQuizMode()">🎯 Quiz Mode</button>
+  </div>
+
+  <!-- STUDY MODE -->
+  <div id="study-mode">
+    <div id="content">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- QUIZ MODE -->
+  <div id="quiz-mode">
+    <div id="quiz-content"></div>
+    <div id="quiz-nav">
+      <button id="quiz-prev-btn" onclick="quizPrev()">← Prev</button>
+      <div id="quiz-progress">
+        <div id="quiz-progress-text">Question 1 of 10</div>
+        <div id="quiz-progress-bar-bg"><div id="quiz-progress-bar" style="width:10%"></div></div>
+      </div>
+      <div id="quiz-score-display">Score: 0/0</div>
+      <button id="quiz-next-btn" onclick="quizNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA: UNITS[unitIndex] = { title, concepts[], problems[] }
+// problem: { id, topic, type:'mc'|'numeric'|'text', question, context?, choices?(mc), answer, tolerance?(numeric), unit?(label), solution }
+// ============================================================
+const UNITS = [
+// ── UNIT 1 ──────────────────────────────────────────────────
+{
+  title: "Unit 1 — Introduction to Big Data",
+  priority: "light",
+  concepts: [
+    {
+      title: "The V Definitions of Big Data",
+      body: `<table>
+        <tr><th>Source</th><th>Vs Added</th><th>Key Point</th></tr>
+        <tr><td><b>Gartner/Laney (3Vs)</b></td><td>Volume, Velocity, Variety</td><td>Original 3Vs (2001/2004)</td></tr>
+        <tr><td><b>IBM (4Vs)</b></td><td>+ Veracity</td><td>Uncertainty/trustworthiness</td></tr>
+        <tr><td><b>Microsoft (6Vs)</b></td><td>+ Variability, Visibility</td><td>Data complexity; need full picture</td></tr>
+        <tr><td><b>Full Framework</b></td><td>9Vs / "32Vs"</td><td>Data + BI + Statistics domains</td></tr>
+      </table>
+      <p style="margin-top:10px"><b>Three Domain Framework:</b></p>
+      <ul>
+        <li><b>Data Domain:</b> Key V = <b>Volume</b></li>
+        <li><b>BI Domain:</b> Key Vs = <b>Visibility, Value, Verdict</b></li>
+        <li><b>Statistics Domain:</b> Key Vs = <b>Veracity, Validity, Variability</b></li>
+      </ul>`
+    },
+    {
+      title: "BI vs. BA vs. Data Science",
+      body: `<table>
+        <tr><th>Role</th><th>Analogy</th><th>Answers</th></tr>
+        <tr><td><b>Business Intelligence</b></td><td>"Historian"</td><td>The <b>what</b> (happened)</td></tr>
+        <tr><td><b>Business Analytics</b></td><td>"Detective/Strategist"</td><td>The <b>why</b> and <b>how to act</b></td></tr>
+        <tr><td><b>Data Science</b></td><td>"Fortune Teller"</td><td>The <b>what's next</b></td></tr>
+      </table>
+      <p style="margin-top:8px">Together: <b>Hindsight</b> (BI) + <b>Insight</b> (BA) + <b>Foresight</b> (Data Science)</p>`
+    },
+    {
+      title: "Scales of Measurement",
+      body: `<table>
+        <tr><th>Scale</th><th>Type</th><th>Key Feature</th><th>Example</th></tr>
+        <tr><td><b>Nominal</b></td><td>Categorical</td><td>Categorize only; no ranking</td><td>Stock exchange (NYSE)</td></tr>
+        <tr><td><b>Ordinal</b></td><td>Categorical</td><td>Can rank; differences not meaningful</td><td>Rating scale 1–5</td></tr>
+        <tr><td><b>Interval</b></td><td>Numerical</td><td>Rank + differences meaningful; zero is arbitrary</td><td>Temperature, time</td></tr>
+        <tr><td><b>Ratio</b></td><td>Numerical</td><td>All of interval + true zero; ratios meaningful</td><td>Salary, rainfall</td></tr>
+      </table>
+      <p style="margin-top:8px"><b>Ski resort example:</b> Music service = Nominal | Food rating 1–4 = Ordinal | Time = Interval | Money spent = Ratio</p>`
+    },
+    {
+      title: "Business Analytics Types",
+      body: `<table>
+        <tr><th>Type</th><th>Question</th><th>Example</th></tr>
+        <tr><td><b>Descriptive</b></td><td>What happened?</td><td>Sales dashboards, reports</td></tr>
+        <tr><td><b>Predictive</b></td><td>What could happen?</td><td>Fraud detection, forecasting</td></tr>
+        <tr><td><b>Prescriptive</b></td><td>What should we do?</td><td>Employee scheduling, portfolio selection</td></tr>
+      </table>`
+    }
+  ],
+  problems: [
+    {
+      id: "u1_1", topic: "Big Data Vs", type: "mc",
+      question: "Which 'V' of Big Data focuses on the trustworthiness and certainty of data sets?",
+      choices: ["Volume","Velocity","Veracity","Visibility"],
+      answer: 2,
+      solution: `<div class="step">The correct answer is <code>Veracity</code>.</div>
+        <div class="step">Veracity = the trustworthiness/certainty of data sources. Added by IBM as the 4th V. It asks: "Is this data accurate and can we trust it?"</div>`
+    },
+    {
+      id: "u1_2", topic: "Big Data Vs", type: "mc",
+      question: "In the Three-Domain Framework, which domain's key V is 'Volume'?",
+      choices: ["BI Domain","Statistics Domain","Data Domain","Cloud Domain"],
+      answer: 2,
+      solution: `<div class="step"><b>Data Domain</b> → Key V = <code>Volume</code>. Volume is the dominant factor that often exceeds current processing capacity.</div>
+        <div class="step">BI Domain → Visibility, Value, Verdict</div>
+        <div class="step">Statistics Domain → Veracity, Validity, Variability</div>`
+    },
+    {
+      id: "u1_3", topic: "BI vs BA", type: "mc",
+      question: "A company wants to understand WHY sales dropped last quarter and what actions to take. This is best described as:",
+      choices: ["Business Intelligence (BI)","Business Analytics (BA)","Prescriptive Analytics only","Data Storage"],
+      answer: 1,
+      solution: `<div class="step"><b>Business Analytics (BA)</b> = the "Detective/Strategist" — digs into past performance to understand patterns, causes, and reasons, turning data into actionable insights (the WHY and HOW TO ACT).</div>
+        <div class="step">BI = "Historian" (what happened). Data Science = "Fortune Teller" (what's next).</div>`
+    },
+    {
+      id: "u1_4", topic: "Scales of Measurement", type: "mc",
+      question: "A ski resort asks customers: 'On a scale of 1 to 4, rate the quality of the food.' What scale of measurement is this?",
+      choices: ["Nominal","Ordinal","Interval","Ratio"],
+      answer: 1,
+      solution: `<div class="step"><b>Ordinal</b> — observations can be ranked (4 is better than 3), but the differences between rankings are not necessarily equal or meaningful.</div>
+        <div class="step">This is a classic ordinal rating scale example from the slides.</div>`
+    },
+    {
+      id: "u1_5", topic: "Scales of Measurement", type: "mc",
+      question: "Which of the following variables uses a RATIO scale?",
+      choices: ["Daily temperature in January","Birth year of a person","Monthly rainfall amount","Customer rating 1–5"],
+      answer: 2,
+      solution: `<div class="step"><b>Monthly rainfall</b> = Ratio scale. It has a true zero (no rainfall) and ratios are meaningful (20 inches is twice 10 inches).</div>
+        <div class="step">Temperature = Interval (zero is arbitrary — 0°F doesn't mean no temperature). Birth year = Interval. Rating 1–5 = Ordinal.</div>`
+    },
+    {
+      id: "u1_6", topic: "Variable Types", type: "mc",
+      question: "Points scored in a football game is what type of variable?",
+      choices: ["Categorical","Numerical — Continuous","Numerical — Discrete","Ordinal"],
+      answer: 2,
+      solution: `<div class="step"><b>Numerical — Discrete.</b> Points are countable (0, 1, 2, 3...) and cannot take fractional values like 2.5 points.</div>`
+    },
+    {
+      id: "u1_7", topic: "Analytics Types", type: "mc",
+      question: "Using optimization algorithms to choose the best investment portfolio is an example of:",
+      choices: ["Descriptive Analytics","Predictive Analytics","Prescriptive Analytics","Business Intelligence"],
+      answer: 2,
+      solution: `<div class="step"><b>Prescriptive Analytics</b> — uses optimization and simulation to provide advice and suggest a course of action. Other examples: employee scheduling, product mix selection.</div>`
+    },
+    {
+      id: "u1_8", topic: "Data Privacy", type: "mc",
+      question: "Which principle of data privacy states that 'data processing and automated decisions must be open and understandable'?",
+      choices: ["Confidentiality","Transparency","Accountability","Veracity"],
+      answer: 1,
+      solution: `<div class="step"><b>Transparency</b> — data processing and automated decisions are transparent; risks (social and ethical) are understood.</div>
+        <div class="step">Confidentiality = data/identity stays private. Accountability = systematic protection of data. Veracity = a Big Data V, not a privacy principle.</div>`
+    }
+  ]
+},
+// ── UNIT 2 ──────────────────────────────────────────────────
+{
+  title: "Unit 2 — Data Management and Wrangling",
+  priority: "light",
+  concepts: [
+    {
+      title: "Key Data Management Terms",
+      body: `<table>
+        <tr><th>Term</th><th>Definition</th></tr>
+        <tr><td><b>Data wrangling</b></td><td>Retrieving, cleansing, integrating, transforming, and enriching data</td></tr>
+        <tr><td><b>Relational database</b></td><td>Logically related tables (columns = fields; rows = records/tuples)</td></tr>
+        <tr><td><b>SQL</b></td><td>SELECT (attributes) FROM (tables) WHERE (criteria)</td></tr>
+        <tr><td><b>Data warehouse</b></td><td>Central repository from multiple departments — "single version of truth"</td></tr>
+        <tr><td><b>Data mart</b></td><td>Small-scale warehouse; focused on one subject; uses <b>star schema</b></td></tr>
+        <tr><td><b>NoSQL</b></td><td>"Not Only SQL" — handles structured, semi-structured, unstructured data</td></tr>
+      </table>`
+    },
+    {
+      title: "Missing Values & Transformations",
+      body: `<table>
+        <tr><th>Strategy</th><th>When to Use</th><th>Method</th></tr>
+        <tr><td><b>Omission</b></td><td>Missing data minimal/few records</td><td>Delete observations with missing values</td></tr>
+        <tr><td><b>Imputation</b></td><td>Meaningful reason for missingness</td><td>Numerical → mean; Categorical → most frequent or "unknown"</td></tr>
+      </table>
+      <p style="margin-top:8px"><b>Binning:</b> Equal-width (divide range equally) or Equal-frequency (same # observations per bin)</p>
+      <p><b>Dummy variables:</b> k categories → k−1 dummy variables. Reference category = 0 for all dummies.</p>
+      <p><b>Appending</b> = adds new rows | <b>Merging</b> = combines datasets on a common key variable</p>`
+    }
+  ],
+  problems: [
+    {
+      id: "u2_1", topic: "Data Wrangling", type: "mc",
+      question: "Which of these correctly describes data wrangling? (Select the best answer)",
+      choices: [
+        "Defining the structure of a database to represent real-world events",
+        "Retrieving, cleansing, integrating, transforming, and enriching data to support analysis",
+        "Writing SQL queries to retrieve data from a database",
+        "Creating reports and dashboards from processed data"
+      ],
+      answer: 1,
+      solution: `<div class="step"><b>Option B</b> is the definition of data wrangling from the slides.</div>
+        <div class="step">Option A describes <b>data modeling</b>. Options C and D are steps that may happen within analytics but are not the definition of wrangling.</div>`
+    },
+    {
+      id: "u2_2", topic: "SQL", type: "mc",
+      question: "Which SQL keyword specifies WHICH records to retrieve based on conditions?",
+      choices: ["SELECT","FROM","WHERE","JOIN"],
+      answer: 2,
+      solution: `<div class="step"><b>WHERE</b> specifies the selection criteria and conditions.</div>
+        <div class="step">SELECT = specifies attributes (columns). FROM = specifies the tables. WHERE = conditions/filters.</div>`
+    },
+    {
+      id: "u2_3", topic: "Data Warehouse vs Mart", type: "mc",
+      question: "A data mart uses a specific data model called a 'star schema' with two types of tables. What are they?",
+      choices: [
+        "Source table and target table",
+        "Dimension table and fact table",
+        "Primary table and foreign table",
+        "Entity table and attribute table"
+      ],
+      answer: 1,
+      solution: `<div class="step"><b>Dimension table</b> = describes business dimensions (customer, product, location, time).</div>
+        <div class="step"><b>Fact table</b> = contains quantitative facts about business operations. The fact table is at the center, surrounded by dimension tables — forming the shape of a star.</div>`
+    },
+    {
+      id: "u2_4", topic: "Missing Values", type: "mc",
+      question: "The preferred imputation method when the numerical data has extreme outliers is:",
+      choices: ["Mean imputation","Median imputation","Mode imputation","Regression-based imputation"],
+      answer: 1,
+      solution: `<div class="step"><b>Median imputation</b> is preferred when outliers exist because the median is resistant to extreme values. The mean gets pulled toward outliers, creating bias.</div>`
+    },
+    {
+      id: "u2_5", topic: "Dummy Variables", type: "mc",
+      question: "A categorical variable 'Channel' has 4 categories: Web, TV, Social Media, Email. How many dummy variables should be created?",
+      choices: ["4","3","2","1"],
+      answer: 1,
+      solution: `<div class="step">For k categories → create <code>k − 1</code> dummy variables.</div>
+        <div class="step">k = 4 categories → <b>3 dummy variables</b>. One category is the reference (benchmark) category and is represented when all dummies = 0. In the slide example, Web was chosen as the reference.</div>`
+    },
+    {
+      id: "u2_6", topic: "Appending vs Merging", type: "mc",
+      question: "An epidemiologist has COVID-19 data from 3 separate health districts with the same format and wants to combine them into one dataset. This is:",
+      choices: [
+        "Merging — combining on a common key variable",
+        "Appending — adding new rows to an existing dataset",
+        "Subsetting — filtering rows from a dataset",
+        "Binning — grouping values into categories"
+      ],
+      answer: 1,
+      solution: `<div class="step"><b>Appending</b> = adding new rows. The 3 district datasets have the same format/columns, so you stack them on top of each other.</div>
+        <div class="step">Merging = combining two datasets using a common key variable (e.g., CustID). Example from slides: merging RetailCustomers with RetailTransactions on CustID.</div>`
+    },
+    {
+      id: "u2_7", topic: "Binning", type: "mc",
+      question: "In the Organic Food Superstore example, customers are assigned Bronze, Silver, or Gold membership. Bronze < $250, Silver $250–$999, Gold ≥ $1,000. This type of binning is:",
+      choices: [
+        "Equal-width binning with 3 equally-sized intervals",
+        "Equal-frequency binning with 20% per group",
+        "Custom/threshold binning based on spending cutoffs",
+        "Log transformation of spending"
+      ],
+      answer: 2,
+      solution: `<div class="step">This is <b>custom threshold binning</b> — the bin boundaries are set by business logic ($250 and $1,000), not by equal width or equal frequency.</div>
+        <div class="step">Equal-width would divide the spending range into 3 equal intervals. Equal-frequency (used for RFM scores in the example) puts 20% of customers in each of 5 bins.</div>`
+    }
+  ]
+},
+// ── UNIT 3 ──────────────────────────────────────────────────
+{
+  title: "Unit 3 — Summary Measures",
+  priority: "mod",
+  concepts: [
+    {
+      title: "All Formulas",
+      body: `<table>
+        <tr><th>Measure</th><th>Population</th><th>Sample</th></tr>
+        <tr><td>Mean</td><td>μ = Σxᵢ / N</td><td>x̄ = Σxᵢ / n</td></tr>
+        <tr><td>Variance</td><td>σ² = (1/N)Σ(xᵢ−μ)²</td><td>s² = [1/(n−1)]Σ(xᵢ−x̄)²</td></tr>
+        <tr><td>Std Dev</td><td>σ = √σ²</td><td>s = √s²</td></tr>
+        <tr><td>CV</td><td>σ/μ</td><td>s/x̄</td></tr>
+        <tr><td>Covariance</td><td>(1/N)Σ(xᵢ−μₓ)(yᵢ−μᵧ)</td><td>[1/(n−1)]Σ(xᵢ−x̄)(yᵢ−ȳ)</td></tr>
+        <tr><td>Correlation</td><td>ρ = σ_xy/(σₓσᵧ)</td><td>r = s_xy/(sₓsᵧ)</td></tr>
+      </table>
+      <div class="formula-box">Z-Score:     z = (x − x̄) / s
+Outlier if:  |z| > 3
+
+Boxplot fences:
+  Lower = Q1 − 1.5 × IQR
+  Upper = Q3 + 1.5 × IQR
+
+Empirical Rule (bell-shaped):
+  x̄ ± 1s → ~68%
+  x̄ ± 2s → ~95%
+  x̄ ± 3s → ~100%
+
+Sharpe Ratio = (x̄ᵢ − Rf) / sᵢ</div>`
+    }
+  ],
+  problems: [
+    {
+      id: "u3_1", topic: "Z-Score", type: "numeric",
+      question: "A dataset has mean x̄ = 72 and standard deviation s = 8. Calculate the z-score for an observation of x = 60.",
+      answer: -1.5, tolerance: 0.05, unit: "",
+      solution: `<div class="step">Formula: <code>z = (x − x̄) / s</code></div>
+        <div class="step">z = (60 − 72) / 8 = <code>−12 / 8 = −1.5</code></div>
+        <div class="step">Since |−1.5| < 3, this is NOT considered an outlier.</div>`
+    },
+    {
+      id: "u3_2", topic: "Z-Score / Outlier", type: "mc",
+      question: "Using the z-score method for outlier detection (bell-shaped distribution), an observation with z = −3.4 is:",
+      choices: ["Not an outlier (|z| < 3)","A potential outlier (|z| > 3)","Exactly at the threshold","Cannot be determined"],
+      answer: 1,
+      solution: `<div class="step"><b>A potential outlier</b> — the z-score method flags observations with |z| > 3 as potential outliers in bell-shaped distributions.</div>
+        <div class="step">|−3.4| = 3.4 > 3 → flagged as outlier. Remember this only applies to approximately bell-shaped distributions.</div>`
+    },
+    {
+      id: "u3_3", topic: "IQR / Boxplot", type: "numeric",
+      question: "A dataset has Q1 = 30 and Q3 = 70. What is the UPPER fence for outlier detection using the boxplot method?",
+      answer: 130, tolerance: 0.5, unit: "",
+      solution: `<div class="step">IQR = Q3 − Q1 = 70 − 30 = <code>40</code></div>
+        <div class="step">Upper fence = Q3 + 1.5 × IQR = 70 + 1.5 × 40 = 70 + 60 = <code>130</code></div>
+        <div class="step">Lower fence = Q1 − 1.5 × IQR = 30 − 60 = −30. Any value > 130 or < −30 is an outlier.</div>`
+    },
+    {
+      id: "u3_4", topic: "Sharpe Ratio", type: "numeric",
+      question: "Stock A has mean return = 12%, risk-free rate = 2%, and standard deviation = 8%. Calculate the Sharpe Ratio.",
+      answer: 1.25, tolerance: 0.02, unit: "",
+      solution: `<div class="step">Formula: <code>Sharpe Ratio = (x̄ − Rf) / s</code></div>
+        <div class="step">= (12 − 2) / 8 = 10/8 = <code>1.25</code></div>
+        <div class="step">Higher Sharpe = better risk-adjusted performance. If Stock B has Sharpe = 0.93, Stock A is the better investment despite lower raw return.</div>`
+    },
+    {
+      id: "u3_5", topic: "CV", type: "mc",
+      question: "Variable A has mean=100 and SD=10 (CV=10%). Variable B has mean=10 and SD=5 (CV=50%). Which is MORE variable relative to its mean?",
+      choices: ["Variable A (larger SD = more variable)","Variable B (higher CV = more variable relative to mean)","They are equally variable","Cannot compare without more data"],
+      answer: 1,
+      solution: `<div class="step"><b>Variable B</b> is more variable RELATIVE TO ITS MEAN. CV accounts for the scale of the data.</div>
+        <div class="step">CV(A) = 10/100 = 10%. CV(B) = 5/10 = 50%. A larger raw SD doesn't mean more variability — use CV to compare across different scales.</div>`
+    },
+    {
+      id: "u3_6", topic: "Empirical Rule", type: "mc",
+      question: "For a bell-shaped distribution with mean=50 and SD=5, approximately what percentage of observations fall between 40 and 60?",
+      choices: ["~68%","~95%","~100%","~50%"],
+      answer: 1,
+      solution: `<div class="step">40 = 50 − 2(5) = mean − 2s and 60 = 50 + 2(5) = mean + 2s.</div>
+        <div class="step">By the Empirical Rule: <b>x̄ ± 2s → ~95%</b> of observations fall within this range.</div>`
+    },
+    {
+      id: "u3_7", topic: "Sample Variance", type: "mc",
+      question: "Why does the sample variance formula divide by (n−1) instead of n?",
+      choices: [
+        "Because sample data is always larger than population data",
+        "To correct for bias — dividing by n underestimates the population variance",
+        "Because it makes the math easier to compute",
+        "To make the sample variance equal to the population variance"
+      ],
+      answer: 1,
+      solution: `<div class="step">Dividing by <code>(n−1)</code> is called <b>Bessel's correction</b>. Dividing by n produces a biased estimator that systematically underestimates the true population variance.</div>
+        <div class="step">Using (n−1) makes s² an unbiased estimator of σ². The "−1" is because one degree of freedom is used up when computing the sample mean x̄.</div>`
+    }
+  ]
+},
+// ── UNIT 4 ──────────────────────────────────────────────────
+{
+  title: "Unit 4 — Probability and Statistical Inference",
+  priority: "heavy",
+  concepts: [
+    {
+      title: "Probability Rules",
+      body: `<div class="formula-box">Complement:    P(Aᶜ) = 1 − P(A)
+Addition:      P(A∪B) = P(A) + P(B) − P(A∩B)
+Conditional:   P(A|B) = P(A∩B) / P(B)
+Multiplication:P(A∩B) = P(A|B) · P(B)
+Independence:  P(A|B) = P(A)  OR  P(A∩B) = P(A)·P(B)
+Total Prob:    P(A) = P(A|B)P(B) + P(A|Bᶜ)P(Bᶜ)
+Bayes':        P(B|A) = P(A|B)P(B) / [P(A|B)P(B) + P(A|Bᶜ)P(Bᶜ)]</div>`
+    },
+    {
+      title: "Distributions",
+      body: `<table>
+        <tr><th>Distribution</th><th>Formula</th><th>Mean</th><th>Variance</th></tr>
+        <tr><td><b>Discrete RV</b></td><td>E(X) = Σxᵢ·P(X=xᵢ)</td><td>μ = E(X)</td><td>σ² = Σ(xᵢ−μ)²P(X=xᵢ)</td></tr>
+        <tr><td><b>Binomial</b></td><td>C(n,x)·pˣ·(1−p)ⁿ⁻ˣ</td><td>np</td><td>np(1−p)</td></tr>
+        <tr><td><b>Poisson</b></td><td>e⁻ᵘ·μˣ/x!</td><td>μ</td><td>μ</td></tr>
+        <tr><td><b>Normal</b></td><td>z = (x−μ)/σ</td><td>μ</td><td>σ²</td></tr>
+      </table>`
+    },
+    {
+      title: "Confidence Intervals",
+      body: `<div class="formula-box">μ (σ known):  x̄ ± z_{α/2} · (σ/√n)
+μ (σ unknown): x̄ ± t_{α/2,df} · (s/√n),  df = n−1
+p:            p̂ ± z_{α/2} · √[p̂(1−p̂)/n]
+
+Critical z-values:
+  90% CI → z = 1.645
+  95% CI → z = 1.96
+  99% CI → z = 2.576</div>`
+    },
+    {
+      title: "Hypothesis Testing — 4-Step Procedure",
+      body: `<ol>
+        <li><b>State H₀ and H_A</b> — equality (=,≤,≥) goes in H₀; what you want to prove goes in H_A</li>
+        <li><b>Specify significance level α</b> (typically 0.01, 0.05, or 0.10)</li>
+        <li><b>Calculate test statistic and p-value</b></li>
+        <li><b>Conclude:</b> p-value &lt; α → Reject H₀ | p-value ≥ α → Fail to reject H₀</li>
+      </ol>
+      <div class="formula-box">t-test: t_{df} = (x̄ − μ₀) / (s/√n)
+z-test (proportion): z = (p̂ − p₀) / √[p₀(1−p₀)/n]
+Matched-pairs: t = (d̄ − d₀) / (s_D/√n)</div>`
+    }
+  ],
+  problems: [
+    {
+      id: "u4_1", topic: "Complement Rule", type: "numeric",
+      question: "37% of female open house attendees will purchase a membership. What is the probability that a randomly selected female will NOT purchase a membership?",
+      answer: 0.63, tolerance: 0.005, unit: "",
+      solution: `<div class="step">Formula: <code>P(Aᶜ) = 1 − P(A)</code></div>
+        <div class="step">P(not purchase) = 1 − 0.37 = <code>0.63</code></div>`
+    },
+    {
+      id: "u4_2", topic: "Addition Rule", type: "numeric",
+      question: "Anthony has P(A in Stats) = 0.75, P(A in Econ) = 0.55, P(A in both) = 0.40. What is P(A in at least one course)?",
+      answer: 0.90, tolerance: 0.005, unit: "",
+      solution: `<div class="step">Formula: <code>P(A∪B) = P(A) + P(B) − P(A∩B)</code></div>
+        <div class="step">= 0.75 + 0.55 − 0.40 = <code>0.90</code></div>`
+    },
+    {
+      id: "u4_3", topic: "Addition Rule", type: "numeric",
+      question: "Using the same Anthony example (P(at least one A) = 0.90), what is P(A in NEITHER course)?",
+      answer: 0.10, tolerance: 0.005, unit: "",
+      solution: `<div class="step">P(neither) = complement of P(at least one) = <code>1 − 0.90 = 0.10</code></div>`
+    },
+    {
+      id: "u4_4", topic: "Conditional Probability", type: "numeric",
+      question: "P(Country A performs poorly) = 0.60, P(Country B performs poorly) = 0.25, P(both poorly) = 0.16. Find P(A poor | B poor).",
+      answer: 0.64, tolerance: 0.005, unit: "",
+      solution: `<div class="step">Formula: <code>P(A|B) = P(A∩B) / P(B)</code></div>
+        <div class="step">= 0.16 / 0.25 = <code>0.64</code></div>
+        <div class="step">Since 0.64 > P(A) = 0.60, B performing poorly positively influences A performing poorly.</div>`
+    },
+    {
+      id: "u4_5", topic: "Multiplication Rule", type: "numeric",
+      question: "P(positive social media response) = 0.14; P(loyal customer | positive response) = 0.24. What is P(positive response AND loyal)?",
+      answer: 0.0336, tolerance: 0.001, unit: "",
+      solution: `<div class="step">Formula: <code>P(A∩B) = P(A|B) · P(B)</code></div>
+        <div class="step">= 0.24 × 0.14 = <code>0.0336</code></div>`
+    },
+    {
+      id: "u4_6", topic: "Bayes' Theorem", type: "numeric",
+      question: "Lie detector: P(Telling truth) = 0.99. P(Test detects lie | truth told) = 0.005. P(Test detects lie | lie told) = 0.95. Given the test detected a lie, find P(person was actually telling the truth). Round to 4 decimal places.",
+      answer: 0.3426, tolerance: 0.002, unit: "",
+      solution: `<div class="step">Joint probabilities: P(D∩T) = 0.005 × 0.99 = <code>0.00495</code></div>
+        <div class="step">P(D∩Tᶜ) = 0.95 × 0.01 = <code>0.00950</code></div>
+        <div class="step">P(D) = 0.00495 + 0.00950 = <code>0.01445</code></div>
+        <div class="step">Bayes': P(T|D) = 0.00495 / 0.01445 = <code>0.3426</code></div>
+        <div class="step">Interpretation: Even if the test says "lie," there's a 34% chance the person was telling the truth!</div>`
+    },
+    {
+      id: "u4_7", topic: "Expected Value", type: "numeric",
+      question: "Juan's bonus: $10,000 (p=0.15), $6,000 (p=0.25), $3,000 (p=0.40), $0 (p=0.20). What is the expected value of one employee's bonus? (in dollars)",
+      answer: 4200, tolerance: 10, unit: "$",
+      solution: `<div class="step">E(X) = Σ xᵢ·P(X=xᵢ)</div>
+        <div class="step">= 10,000(0.15) + 6,000(0.25) + 3,000(0.40) + 0(0.20)</div>
+        <div class="step">= 1,500 + 1,500 + 1,200 + 0 = <code>$4,200</code></div>`
+    },
+    {
+      id: "u4_8", topic: "Expected Value", type: "numeric",
+      question: "Using the same Juan example, if he has 25 employees, what total bonus amount should he expect to pay? (in dollars)",
+      answer: 105000, tolerance: 100, unit: "$",
+      solution: `<div class="step">E(X per employee) = $4,200</div>
+        <div class="step">Total = 4,200 × 25 = <code>$105,000</code></div>`
+    },
+    {
+      id: "u4_9", topic: "Binomial", type: "numeric",
+      question: "30% of customers react positively to new web features. 5 customers are selected. What is P(none react positively)? Round to 4 decimal places.",
+      answer: 0.1681, tolerance: 0.001, unit: "",
+      solution: `<div class="step">P(X=0) = C(5,0) × 0.30⁰ × 0.70⁵ = 1 × 1 × 0.70⁵</div>
+        <div class="step">0.70⁵ = 0.70×0.70×0.70×0.70×0.70 = <code>0.1681</code></div>
+        <div class="step">E(X) = np = 5 × 0.30 = 1.5 customers expected to react positively</div>`
+    },
+    {
+      id: "u4_10", topic: "Binomial", type: "mc",
+      question: "Facebook users: 68% of US adults use Facebook. From 100 adults, P(at most 70 are Facebook users) = 0.7007. This equals:",
+      choices: ["P(X = 70)","P(X ≤ 70) — cumulative probability","P(X ≥ 70) — right tail","P(X < 70)"],
+      answer: 1,
+      solution: `<div class="step"><b>P(X ≤ 70)</b> = cumulative probability = 0.7007. In Excel: <code>BINOM.DIST(70, 100, 0.68, TRUE)</code></div>
+        <div class="step">P(X = 70) exactly = 0.0791 using <code>BINOM.DIST(70, 100, 0.68, FALSE)</code></div>
+        <div class="step">P(X ≥ 70) = 1 − P(X ≤ 69) = 1 − BINOM.DIST(69, 100, 0.68, TRUE) = 0.3784</div>`
+    },
+    {
+      id: "u4_11", topic: "Poisson", type: "numeric",
+      question: "EV charging stations: 1.5 open every day on average. What is the expected number (mean μ) for a full week (7 days)?",
+      answer: 10.5, tolerance: 0.1, unit: "stations",
+      solution: `<div class="step">Poisson: mean is proportional to the length of the interval.</div>
+        <div class="step">μ_weekly = 1.5 × 7 = <code>10.5</code></div>
+        <div class="step">P(X ≤ 10) = POISSON.DIST(10, 10.5, TRUE) = 0.5207</div>
+        <div class="step">P(X = 10) = POISSON.DIST(10, 10.5, FALSE) = 0.1236</div>`
+    },
+    {
+      id: "u4_12", topic: "Normal Distribution", type: "numeric",
+      question: "Scores are normally distributed with μ=72, σ=8. Find the z-score for x=60.",
+      answer: -1.5, tolerance: 0.05, unit: "",
+      solution: `<div class="step">z = (x − μ) / σ = (60 − 72) / 8 = −12/8 = <code>−1.5</code></div>
+        <div class="step">P(X > 60) = P(Z > −1.5) = 1 − P(Z ≤ −1.5) = 1 − 0.0668 = <code>0.9332</code></div>`
+    },
+    {
+      id: "u4_13", topic: "Normal Distribution", type: "numeric",
+      question: "Same exam (μ=72, σ=8). What score marks the 90th percentile? (i.e., find x such that P(X < x) = 0.90). Use z = 1.28.",
+      answer: 82.24, tolerance: 0.2, unit: "points",
+      solution: `<div class="step">Inverse formula: <code>x = μ + z · σ</code></div>
+        <div class="step">Look up 0.90 in z-table → z = 1.28</div>
+        <div class="step">x = 72 + 1.28 × 8 = 72 + 10.24 = <code>82.24</code></div>`
+    },
+    {
+      id: "u4_14", topic: "Sampling Distribution", type: "numeric",
+      question: "Pizza diameters: μ=16 inches, σ=0.8. What is the standard error of the sample mean for n=4 pizzas?",
+      answer: 0.40, tolerance: 0.01, unit: "inches",
+      solution: `<div class="step">Standard error: <code>se(X̄) = σ/√n</code></div>
+        <div class="step">= 0.8 / √4 = 0.8 / 2 = <code>0.40</code></div>
+        <div class="step">Larger sample → smaller standard error → less variability in the sample mean.</div>`
+    },
+    {
+      id: "u4_15", topic: "Confidence Interval", type: "mc",
+      question: "A 95% confidence interval for mean weight is [1.008, 1.032] lbs. Which interpretation is correct?",
+      choices: [
+        "There is a 95% chance the true mean is in this specific interval",
+        "If we repeated the sampling process many times, 95% of such intervals would contain the true mean",
+        "95% of all cereal boxes weigh between 1.008 and 1.032 lbs",
+        "The sample mean equals 1.02 with 95% certainty"
+      ],
+      answer: 1,
+      solution: `<div class="step">The correct interpretation of a confidence interval: <b>"If we repeated the sampling process many times, 95% of all constructed CIs would contain the true population mean."</b></div>
+        <div class="step">Once calculated, a specific interval either contains μ or it doesn't — we can't say "95% chance" for a specific interval. The 95% refers to the long-run procedure.</div>`
+    },
+    {
+      id: "u4_16", topic: "CI — Mean (σ known)", type: "numeric",
+      question: "Cereal boxes: x̄=1.02 lbs, σ=0.03 lbs, n=25. Construct a 95% CI. What is the MARGIN OF ERROR? (z=1.96)",
+      answer: 0.012, tolerance: 0.001, unit: "lbs",
+      solution: `<div class="step">Margin of error = <code>z_{α/2} × σ/√n</code></div>
+        <div class="step">= 1.96 × (0.03 / √25) = 1.96 × (0.03/5) = 1.96 × 0.006 = <code>0.012</code></div>
+        <div class="step">95% CI: 1.02 ± 0.012 = [1.008, 1.032] lbs</div>`
+    },
+    {
+      id: "u4_17", topic: "CI — Mean (σ unknown)", type: "mc",
+      question: "100 Amazon Prime customers: x̄=$1,306.94, s=$336.14. For a 95% CI with df=99, we use t=1.984. What CI formula applies?",
+      choices: [
+        "x̄ ± 1.96 × (s/√n)  — z with sample std dev",
+        "x̄ ± 1.984 × (s/√n)  — t-distribution with df=99",
+        "x̄ ± 2.576 × (σ/√n)  — z for 99% confidence",
+        "x̄ ± 1.645 × (s/√n)  — z for 90% confidence"
+      ],
+      answer: 1,
+      solution: `<div class="step">When σ is UNKNOWN, use the <b>t-distribution</b>: <code>x̄ ± t_{α/2, df} × (s/√n)</code></div>
+        <div class="step">df = n − 1 = 99; t_{0.025, 99} = 1.984</div>
+        <div class="step">CI = 1306.94 ± 1.984 × (336.14/√100) = 1306.94 ± 66.70 = [<b>$1,240.24, $1,373.64</b>]</div>`
+    },
+    {
+      id: "u4_18", topic: "Hypothesis Testing", type: "mc",
+      question: "A researcher wants to test if the average grocery expenses are LESS THAN $450. Which hypotheses are correct?",
+      choices: [
+        "H₀: μ = 450  vs  H_A: μ ≠ 450",
+        "H₀: μ ≤ 450  vs  H_A: μ > 450",
+        "H₀: μ ≥ 450  vs  H_A: μ < 450",
+        "H₀: μ < 450  vs  H_A: μ ≥ 450"
+      ],
+      answer: 2,
+      solution: `<div class="step">What we want to establish (prove) goes in H_A. The researcher wants to show μ < 450.</div>
+        <div class="step">H₀: μ ≥ 450 (status quo — expenses are at least $450)</div>
+        <div class="step">H_A: μ < 450 (what we want to establish — left-tailed test)</div>
+        <div class="step">The null hypothesis always contains an equality sign.</div>`
+    },
+    {
+      id: "u4_19", topic: "Hypothesis Testing", type: "numeric",
+      question: "Grocery expenses: μ₀=450, x̄=435.18, s=65.86, n=45. Calculate the t-test statistic. Round to 2 decimal places.",
+      answer: -1.51, tolerance: 0.05, unit: "",
+      solution: `<div class="step">Formula: <code>t_{df} = (x̄ − μ₀) / (s/√n)</code></div>
+        <div class="step">= (435.18 − 450) / (65.86/√45)</div>
+        <div class="step">= −14.82 / (65.86/6.708)</div>
+        <div class="step">= −14.82 / 9.82 = <code>−1.51</code></div>`
+    },
+    {
+      id: "u4_20", topic: "Hypothesis Testing", type: "mc",
+      question: "Grocery test: t₄₄ = −1.51, left-tailed p-value ≈ 0.07, α = 0.05. What is the conclusion?",
+      choices: [
+        "Reject H₀ — average expenses are significantly less than $450",
+        "Fail to reject H₀ — not enough evidence to conclude expenses are less than $450",
+        "Accept H₀ — average expenses are exactly $450",
+        "Reject H₀ — the test is one-tailed so we always reject"
+      ],
+      answer: 1,
+      solution: `<div class="step">Decision rule: p-value ≥ α → <b>Fail to reject H₀</b></div>
+        <div class="step">p-value = 0.07 ≥ α = 0.05 → Fail to reject H₀</div>
+        <div class="step">Conclusion: At the 5% significance level, the sample data does not provide sufficient evidence to conclude that average monthly grocery expenses are less than $450.</div>
+        <div class="step">IMPORTANT: We never "accept" H₀ — we say "fail to reject."</div>`
+    },
+    {
+      id: "u4_21", topic: "Hypothesis Testing", type: "mc",
+      question: "Study hours: n=35, x̄=16.37, s=7.22, testing H₀: μ ≥ 24 vs H_A: μ < 24. t₃₄ = −6.255, p-value ≈ 0.0000002. At α=0.05:",
+      choices: [
+        "Fail to reject H₀ — p-value seems too extreme",
+        "Reject H₀ — students study significantly less than 24 hours",
+        "Reject H₀ — but only because n ≥ 30",
+        "Cannot conclude — the sample is too small"
+      ],
+      answer: 1,
+      solution: `<div class="step">p-value ≈ 2×10⁻⁷ ≪ α = 0.05 → <b>Reject H₀</b></div>
+        <div class="step">At the 5% significance level, we conclude that students at this university study significantly LESS than the 1961 national average of 24 hours per week.</div>`
+    },
+    {
+      id: "u4_22", topic: "Type I / Type II Error", type: "mc",
+      question: "You reject H₀, but H₀ was actually true. This is:",
+      choices: ["A correct decision","Type I Error (α)","Type II Error (β)","A significant result"],
+      answer: 1,
+      solution: `<div class="step"><b>Type I Error (α)</b> = Rejecting H₀ when H₀ is TRUE. This is the "false positive."</div>
+        <div class="step">Type II Error (β) = Failing to reject H₀ when H₀ is FALSE (false negative).</div>
+        <div class="step">α is set before the test and controls the Type I error rate. Reducing α increases β for a fixed sample size.</div>`
+    },
+    {
+      id: "u4_23", topic: "Two-Sample Test", type: "mc",
+      question: "Gold industry returns (n=10) vs. Oil industry returns (n=10). t = −0.3023, p-value = 0.7661, α = 0.05. Conclusion?",
+      choices: [
+        "Gold significantly outperforms oil",
+        "Oil significantly outperforms gold",
+        "Cannot conclude that average returns differ between the two industries",
+        "The test is invalid because variances are unknown"
+      ],
+      answer: 2,
+      solution: `<div class="step">p-value = 0.7661 > α = 0.05 → <b>Fail to reject H₀</b></div>
+        <div class="step">Conclusion: At the 5% significance level, we cannot conclude that average returns differ between the gold and oil industries. While oil slightly outperformed gold in the sample, the difference is not statistically significant.</div>`
+    },
+    {
+      id: "u4_24", topic: "Matched Pairs", type: "mc",
+      question: "A safety program study measures hours lost before and after implementation at the same 12 plants. This is:",
+      choices: [
+        "Independent two-sample test — two separate groups",
+        "Matched-pairs test — paired before/after measurements on the same units",
+        "One-sample t-test — testing against a known standard",
+        "Z-test for proportions"
+      ],
+      answer: 1,
+      solution: `<div class="step"><b>Matched-pairs</b> — the same 12 plants are measured before AND after. The pairs are linked (same plant), not independent samples.</div>
+        <div class="step">Matched-pairs test: D = Before − After for each plant. Test if mean difference μ_D > 0 (program reduced hours).</div>
+        <div class="step">Result from slides: t = 2.947, p-value = 0.0066 < 0.05 → Reject H₀ → Safety program was effective.</div>`
+    }
+  ]
+},
+// ── UNIT 5 ──────────────────────────────────────────────────
+{
+  title: "Unit 5 — Regression Analysis",
+  priority: "heavy",
+  concepts: [
+    {
+      title: "Regression Model & OLS",
+      body: `<div class="formula-box">Simple LR:  ŷ = b₀ + b₁x
+Multiple LR: ŷ = b₀ + b₁x₁ + b₂x₂ + ... + bₖxₖ
+
+OLS: minimizes SSE = Σ(y − ŷ)² = Σe²
+Residual: e = y − ŷ  (observed − predicted)
+
+Slope b₁:     change in ŷ per 1-unit increase in x
+              (holding all other predictors constant)
+Intercept b₀: predicted y when x = 0</div>
+      <p><b>Dummy variables:</b> k categories → k−1 dummies. Coefficient = difference from reference category.</p>`
+    },
+    {
+      title: "Goodness-of-Fit Measures",
+      body: `<table>
+        <tr><th>Measure</th><th>What It Tells You</th><th>Key Rule</th></tr>
+        <tr><td><b>Sₑ</b> (std error of estimate)</td><td>Average distance between actual and predicted values</td><td>Smaller = better fit</td></tr>
+        <tr><td><b>R²</b></td><td>% of variation in y explained by the model</td><td>Always increases when you add variables — even useless ones!</td></tr>
+        <tr><td><b>Adjusted R²</b></td><td>R² corrected for number of predictors</td><td>Decreases if new variable doesn't help — use this to compare models</td></tr>
+      </table>`
+    }
+  ],
+  problems: [
+    {
+      id: "u5_1", topic: "Regression Equation", type: "numeric",
+      question: "GPA regression: GPA_hat = 0.4256 + 0.0041 × GRE. Predict GPA for a student with GRE score = 710. Round to 2 decimal places.",
+      answer: 3.34, tolerance: 0.03, unit: "GPA",
+      solution: `<div class="step">ŷ = b₀ + b₁x = 0.4256 + 0.0041 × 710</div>
+        <div class="step">= 0.4256 + 2.911 = <code>3.34</code> (the slides show 3.35 — both acceptable)</div>`
+    },
+    {
+      id: "u5_2", topic: "Regression Prediction", type: "numeric",
+      question: "College Scorecard: Earnings_hat = 28,375.41 + 0.7169 × Cost. Predict earnings if Cost = $25,000.",
+      answer: 46298, tolerance: 10, unit: "$",
+      solution: `<div class="step">Earnings_hat = 28,375.41 + 0.7169 × 25,000</div>
+        <div class="step">= 28,375.41 + 17,922.50 = <code>$46,297.91 ≈ $46,298</code></div>`
+    },
+    {
+      id: "u5_3", topic: "Slope Interpretation", type: "mc",
+      question: "Car prices: Price_hat = 21,618.76 − 1,021.82·Age − 0.029956·Miles. How do you interpret the slope of Age?",
+      choices: [
+        "For each additional year of age, price increases by $1,021.82",
+        "For each additional year of age, price decreases by $1,021.82, holding miles constant",
+        "The average car price is $1,021.82",
+        "Price decreases by $1,021.82 for each additional mile"
+      ],
+      answer: 1,
+      solution: `<div class="step">Slope of Age = <b>−1,021.82</b>: For each additional year of age, the predicted price <b>decreases</b> by $1,021.82, <b>holding mileage constant</b>.</div>
+        <div class="step">"Holding all other predictors constant" is key language for MLR slope interpretation.</div>`
+    },
+    {
+      id: "u5_4", topic: "Prediction", type: "numeric",
+      question: "Car prices: Price_hat = 21,618.76 − 1,021.82·Age − 0.029956·Miles. Predict price for Age=5, Miles=65,000. (round to nearest dollar)",
+      answer: 14563, tolerance: 20, unit: "$",
+      solution: `<div class="step">= 21,618.76 − 1,021.82(5) − 0.029956(65,000)</div>
+        <div class="step">= 21,618.76 − 5,109.10 − 1,947.14</div>
+        <div class="step">= <code>$14,562.52 ≈ $14,563</code></div>`
+    },
+    {
+      id: "u5_5", topic: "R² vs Adjusted R²", type: "mc",
+      question: "You add a new predictor variable to your model. R² increases from 0.72 to 0.73, but Adjusted R² decreases from 0.71 to 0.70. What does this tell you?",
+      choices: [
+        "The new variable is a good addition — R² went up",
+        "The new variable is NOT helpful — Adjusted R² decreasing means it doesn't improve the model",
+        "You should always choose the model with higher R²",
+        "Both measures agree — the model improved"
+      ],
+      answer: 1,
+      solution: `<div class="step">When <b>Adjusted R² decreases</b> after adding a variable, the variable is <b>NOT contributing</b> meaningfully to the model — it's just noise.</div>
+        <div class="step">R² always increases (or stays the same) when you add ANY variable, even random noise. Adjusted R² only increases when the variable actually helps.</div>
+        <div class="step">Rule: Use <b>Adjusted R²</b> to compare models with different numbers of predictors.</div>`
+    },
+    {
+      id: "u5_6", topic: "Dummy Variables", type: "mc",
+      question: "The College Scorecard model includes Location with categories: City (d=1) and Non-city (d=0, reference). The coefficient is 2,526.79. Interpret this.",
+      choices: [
+        "City colleges cost $2,526.79 more than non-city",
+        "Graduates from city colleges earn $2,526.79 more than non-city graduates, holding other predictors constant",
+        "The graduation rate is 2,526.79% higher in city colleges",
+        "Non-city graduates earn $2,526.79 more than city graduates"
+      ],
+      answer: 1,
+      solution: `<div class="step">Dummy variable coefficient = difference from the <b>reference category</b> (non-city).</div>
+        <div class="step">Interpretation: Predicted earnings are <b>$2,526.79 higher</b> for graduates of colleges located in a city compared to non-city colleges, holding Cost, Graduation rate, and Debt percentage constant.</div>`
+    },
+    {
+      id: "u5_7", topic: "Goodness of Fit", type: "mc",
+      question: "A regression model has R² = 0.72. Which interpretation is correct?",
+      choices: [
+        "72% of predictions are exactly correct",
+        "72% of the variation in the response variable is explained by the model",
+        "The model predicts values within 72% of the actual values",
+        "There is a 72% probability the model is correct"
+      ],
+      answer: 1,
+      solution: `<div class="step">R² = 0.72 means <b>72% of the variation in y (response) is explained by the model's predictor variables</b>. The remaining 28% is unexplained (due to omitted variables, random error, etc.).</div>`
+    },
+    {
+      id: "u5_8", topic: "OLS", type: "mc",
+      question: "What does Ordinary Least Squares (OLS) minimize to find the best-fit regression line?",
+      choices: [
+        "Sum of residuals Σ(y − ŷ)",
+        "Sum of absolute residuals Σ|y − ŷ|",
+        "Sum of squared residuals Σ(y − ŷ)² = SSE",
+        "Sum of squared predicted values Σŷ²"
+      ],
+      answer: 2,
+      solution: `<div class="step">OLS minimizes the <b>Sum of Squared Errors (SSE) = Σe² = Σ(y − ŷ)²</b>.</div>
+        <div class="step">Squaring: (1) makes all errors positive, (2) penalizes large errors more heavily than small ones, (3) leads to a unique mathematical solution.</div>`
+    }
+  ]
+}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentUnit = 0;
+let scores = UNITS.map(u => ({ correct: 0, total: 0, answered: {} }));
+let quizMode = false;
+let quizProblems = [];
+let quizIndex = 0;
+let quizScore = { correct: 0, total: 0 };
+
+// ============================================================
+// RENDER STUDY MODE
+// ============================================================
+function switchUnit(idx) {
+  currentUnit = idx;
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.getElementById('topbar-title').textContent = UNITS[idx].title;
+  renderStudyMode(idx);
+}
+
+function renderStudyMode(idx) {
+  const unit = UNITS[idx];
+  const content = document.getElementById('content');
+  const priorityMap = { light: 'Light', mod: 'Moderate', heavy: 'HEAVY' };
+  const tagClass = { light: 'tag-light', mod: 'tag-mod', heavy: 'tag-heavy' };
+
+  let html = `<span class="tag ${tagClass[unit.priority]}">Exam Priority: ${priorityMap[unit.priority]}</span>`;
+
+  // Tab bar
+  html += `<div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(this,'concepts-${idx}')">📖 Key Concepts</button>
+    <button class="tab-btn" onclick="switchTab(this,'practice-${idx}')">✏️ Practice Problems (${unit.problems.length})</button>
+  </div>`;
+
+  // Concepts pane
+  html += `<div id="concepts-${idx}" class="tab-pane active">`;
+  for (const c of unit.concepts) {
+    html += `<div class="concept-card"><h3>${c.title}</h3>${c.body}</div>`;
+  }
+  html += `</div>`;
+
+  // Problems pane
+  html += `<div id="practice-${idx}" class="tab-pane">`;
+  html += `<p class="section-header" style="margin-bottom:16px">Practice Problems — ${unit.title}</p>`;
+  unit.problems.forEach((p,i) => {
+    html += renderProblem(p, i, idx, false);
+  });
+  html += `</div>`;
+
+  content.innerHTML = html;
+  updateScoreDisplay();
+}
+
+function switchTab(btn, paneId) {
+  const tabBar = btn.closest('.tab-bar');
+  tabBar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const container = tabBar.nextElementSibling;
+  let sibling = container;
+  while(sibling) { sibling.classList.remove('active'); sibling = sibling.nextElementSibling; }
+  document.getElementById(paneId).classList.add('active');
+}
+
+function renderProblem(p, idx, unitIdx, isQuiz) {
+  const prefix = isQuiz ? 'quiz' : `u${unitIdx}`;
+  const pid = isQuiz ? `quiz_${idx}` : p.id;
+  const answered = !isQuiz && scores[unitIdx].answered[p.id];
+  let borderClass = '';
+  if (answered === 'correct') borderClass = 'answered-correct';
+  if (answered === 'wrong') borderClass = 'answered-wrong';
+
+  let html = `<div class="problem-card ${borderClass}" id="card-${pid}">
+    <div class="problem-meta">
+      <span class="problem-num">Q${idx+1}</span>
+      <span class="problem-topic">${p.topic}</span>
+    </div>
+    <h4>${p.question}</h4>`;
+
+  if (p.context) html += `<div class="context">${p.context}</div>`;
+
+  if (p.type === 'mc') {
+    html += `<div class="choices">`;
+    p.choices.forEach((c,ci) => {
+      html += `<button class="choice-btn" id="${pid}-choice-${ci}" onclick="checkMC('${pid}','${p.id}',${ci},${p.answer},${unitIdx},${isQuiz})">${c}</button>`;
+    });
+    html += `</div>`;
+  } else if (p.type === 'numeric') {
+    html += `<div class="numeric-row">
+      <input class="numeric-input" id="${pid}-input" type="number" step="any" placeholder="Enter answer..." />
+      ${p.unit ? `<span class="numeric-unit">${p.unit}</span>` : ''}
+      <button class="submit-btn" onclick="checkNumeric('${pid}','${p.id}',${p.answer},${p.tolerance},${unitIdx},${isQuiz})">Check</button>
+    </div>`;
+  }
+
+  html += `<div class="feedback" id="${pid}-feedback"></div>`;
+  html += `<button class="reveal-btn" onclick="toggleSolution('${pid}')">Show Solution</button>`;
+  html += `<div class="solution" id="${pid}-solution"><h5>Worked Solution</h5>${p.solution}</div>`;
+  html += `</div>`;
+  return html;
+}
+
+// ============================================================
+// ANSWER CHECKING
+// ============================================================
+function checkMC(pid, realId, chosen, correct, unitIdx, isQuiz) {
+  const isCorrect = chosen === correct;
+  const buttons = document.querySelectorAll(`[id^="${pid}-choice-"]`);
+  buttons.forEach(b => { b.disabled = true; b.style.pointerEvents = 'none'; });
+  buttons[correct].classList.add('correct');
+  if (!isCorrect) buttons[chosen].classList.add('wrong');
+  showFeedback(pid, isCorrect, isQuiz);
+  recordScore(realId, unitIdx, isCorrect, isQuiz);
+}
+
+function checkNumeric(pid, realId, answer, tolerance, unitIdx, isQuiz) {
+  const input = document.getElementById(`${pid}-input`);
+  const val = parseFloat(input.value);
+  if (isNaN(val)) { input.style.border = '1.5px solid #d97706'; return; }
+  const isCorrect = Math.abs(val - answer) <= tolerance;
+  input.classList.add(isCorrect ? 'correct' : 'wrong');
+  input.disabled = true;
+  const btn = input.parentElement.querySelector('.submit-btn');
+  if (btn) btn.disabled = true;
+  showFeedback(pid, isCorrect, isQuiz, answer);
+  recordScore(realId, unitIdx, isCorrect, isQuiz);
+}
+
+function showFeedback(pid, isCorrect, isQuiz, correctVal) {
+  const fb = document.getElementById(`${pid}-feedback`);
+  if (!fb) return;
+  if (isCorrect) {
+    fb.className = 'feedback correct';
+    fb.textContent = '✓ Correct!';
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = correctVal !== undefined
+      ? `✗ Not quite. The correct answer is ${correctVal}. Check the solution below.`
+      : '✗ Not quite. Check the solution below.';
+  }
+}
+
+function recordScore(realId, unitIdx, isCorrect, isQuiz) {
+  if (isQuiz) {
+    if (!scores[unitIdx].answered[`quiz_${realId}`]) {
+      scores[unitIdx].answered[`quiz_${realId}`] = isCorrect ? 'correct' : 'wrong';
+      quizScore.total++;
+      if (isCorrect) quizScore.correct++;
+      document.getElementById('quiz-score-display').textContent = `Score: ${quizScore.correct}/${quizScore.total}`;
+    }
+  } else {
+    if (!scores[unitIdx].answered[realId]) {
+      scores[unitIdx].answered[realId] = isCorrect ? 'correct' : 'wrong';
+      scores[unitIdx].total++;
+      if (isCorrect) scores[unitIdx].correct++;
+      updateScoreDisplay();
+    }
+  }
+}
+
+function toggleSolution(pid) {
+  const sol = document.getElementById(`${pid}-solution`);
+  const btn = sol.previousElementSibling;
+  sol.classList.toggle('show');
+  btn.textContent = sol.classList.contains('show') ? 'Hide Solution' : 'Show Solution';
+}
+
+function updateScoreDisplay() {
+  UNITS.forEach((u,i) => {
+    const el = document.getElementById(`score-u${i}`);
+    if (el) el.textContent = `${scores[i].correct}/${scores[i].total}`;
+  });
+}
+
+// ============================================================
+// QUIZ MODE
+// ============================================================
+function toggleQuizMode() {
+  quizMode = !quizMode;
+  const btn = document.getElementById('mode-toggle-btn');
+  const studyDiv = document.getElementById('study-mode');
+  const quizDiv = document.getElementById('quiz-mode');
+  if (quizMode) {
+    btn.textContent = '📖 Study Mode';
+    studyDiv.classList.add('hidden');
+    quizDiv.classList.add('active');
+    startQuiz();
+  } else {
+    btn.textContent = '🎯 Quiz Mode';
+    studyDiv.classList.remove('hidden');
+    quizDiv.classList.remove('active');
+    switchUnit(currentUnit);
+  }
+}
+
+function startQuiz() {
+  quizScore = { correct: 0, total: 0 };
+  // Collect all problems from current unit, shuffle
+  quizProblems = [...UNITS[currentUnit].problems].sort(() => Math.random() - 0.5);
+  quizIndex = 0;
+  document.getElementById('topbar-title').textContent = `Quiz — ${UNITS[currentUnit].title}`;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const content = document.getElementById('quiz-content');
+  if (quizIndex >= quizProblems.length) {
+    // Summary
+    const pct = quizProblems.length > 0 ? Math.round((quizScore.correct / quizProblems.length) * 100) : 0;
+    content.innerHTML = `<div class="summary-card">
+      <div class="big-score">${pct}%</div>
+      <h3>Quiz Complete!</h3>
+      <p>You got <strong>${quizScore.correct} out of ${quizProblems.length}</strong> correct.</p>
+      <button class="restart-btn" onclick="startQuiz()">🔄 Retake Quiz</button>
+    </div>`;
+    document.getElementById('quiz-next-btn').disabled = true;
+    return;
+  }
+  document.getElementById('quiz-next-btn').disabled = false;
+  const p = quizProblems[quizIndex];
+  const total = quizProblems.length;
+  // Progress
+  document.getElementById('quiz-progress-text').textContent = `Question ${quizIndex+1} of ${total}`;
+  document.getElementById('quiz-progress-bar').style.width = `${((quizIndex+1)/total)*100}%`;
+  document.getElementById('quiz-score-display').textContent = `Score: ${quizScore.correct}/${quizScore.total}`;
+  content.innerHTML = `<div style="max-width:760px;margin:0 auto">` + renderProblem(p, quizIndex, currentUnit, true) + `</div>`;
+}
+
+function quizNext() {
+  quizIndex++;
+  renderQuizQuestion();
+}
+
+function quizPrev() {
+  if (quizIndex > 0) { quizIndex--; renderQuizQuestion(); }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+switchUnit(0);
+</script>
+</body>
+</html>
